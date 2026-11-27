@@ -10,13 +10,15 @@ import type { CampData, Friend, Interaction, StockPick, Tier } from "@/lib/types
 import { Fire } from "./Fire";
 import { FriendDrawer } from "./FriendDrawer";
 import { FriendFormModal } from "./FriendFormModal";
+import { Guide, guideSeen } from "./Guide";
 import { GearIcon } from "./Icons";
 import { LogHangModal } from "./LogHangModal";
 import { shareOrCopy } from "./Modal";
 import { SettingsModal } from "./SettingsModal";
 import { LogIcon, StockpilePanel, StockpilePicker } from "./Stockpile";
+import { WhatsAppImport } from "./WhatsAppImport";
 
-type ModalState = { kind: "log"; ids: string[] } | { kind: "add" } | { kind: "edit"; id: string } | { kind: "settings" } | { kind: "pile" } | null;
+type ModalState = { kind: "log"; ids: string[] } | { kind: "add" } | { kind: "edit"; id: string } | { kind: "settings" } | { kind: "pile" } | { kind: "guide" } | { kind: "whatsapp" } | null;
 type Pile = { size: number; picks: StockPick[] };
 type Toast = { msg: string; undo?: () => void; key: number } | null;
 type Tab = "all" | Tier;
@@ -56,6 +58,13 @@ export default function CampfireApp() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [modal]);
+
+  // First visit: show the guide once the camp has loaded.
+  const loaded = !!data;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after mount
+    if (loaded && !guideSeen()) setModal((m) => m ?? { kind: "guide" });
+  }, [loaded]);
 
   const rows = useMemo(() => {
     if (!data || !now) return [];
@@ -124,7 +133,12 @@ export default function CampfireApp() {
 
       <main className="wrap">
         {empty ? (
-          <Welcome fresh={camp.fresh} onAdd={() => setModal({ kind: "add" })} onSample={camp.loadSample} />
+          <Welcome
+            fresh={camp.fresh}
+            onAdd={() => setModal({ kind: "add" })}
+            onSample={camp.loadSample}
+            onWhatsApp={() => setModal({ kind: "whatsapp" })}
+          />
         ) : (
           <Camp
             rows={rows}
@@ -148,8 +162,17 @@ export default function CampfireApp() {
             notify={notify}
           />
         )}
-        <HowItWorks />
-        <footer>Campfire · saved privately in this browser</footer>
+        <footer>
+          <div className="foot-links">
+            <button className="link" onClick={() => setModal({ kind: "guide" })}>
+              How Campfire works
+            </button>
+            <button className="link" onClick={() => setModal({ kind: "whatsapp" })}>
+              Import from WhatsApp
+            </button>
+          </div>
+          Saved privately in this browser
+        </footer>
       </main>
 
       <FriendDrawer
@@ -255,6 +278,24 @@ export default function CampfireApp() {
         />
       )}
 
+      {modal?.kind === "guide" && <Guide onClose={() => setModal(null)} />}
+
+      {modal?.kind === "whatsapp" && (
+        <WhatsAppImport
+          friends={data.friends}
+          now={now}
+          onClose={() => setModal(null)}
+          onImport={(items) => {
+            const added = items.filter((x) => !x.existingId).length;
+            const updated = items.length - added;
+            camp.importFriends(items);
+            setModal(null);
+            setTab("all");
+            withUndo(`💬 From WhatsApp: ${[added && `${added} added`, updated && `${updated} updated`].filter(Boolean).join(", ")}`);
+          }}
+        />
+      )}
+
       {modal?.kind === "settings" && (
         <SettingsModal
           data={data}
@@ -263,6 +304,7 @@ export default function CampfireApp() {
           notify={notify}
           onClose={() => setModal(null)}
           onImport={(d) => { setOpenId(null); camp.replaceAll(d); }}
+          onWhatsApp={() => setModal({ kind: "whatsapp" })}
           onLoadSample={() => { setOpenId(null); camp.loadSample(); notify("Sample camp loaded"); }}
           onReset={() => { setOpenId(null); camp.reset(); notify("Camp erased"); }}
         />
@@ -555,105 +597,23 @@ function Camp({
   );
 }
 
-function Welcome({ fresh, onAdd, onSample }: { fresh: boolean; onAdd: () => void; onSample: () => void }) {
+function Welcome({ fresh, onAdd, onSample, onWhatsApp }: { fresh: boolean; onAdd: () => void; onSample: () => void; onWhatsApp: () => void }) {
   return (
     <section className="welcome">
       <Fire heat={70} seed={3} />
       <p className="eyebrow">{fresh ? "Welcome to Campfire" : "Your camp is empty"}</p>
       <h1>Keep the fire going.</h1>
-      <p className="lede">
-        Every friendship is a campfire. It burns down on its own, and every hang, call or text adds fuel. Add the guys you care about and Campfire shows you whose fire needs stoking.
-      </p>
+      <p className="lede">Every friendship is a campfire. Add the guys you care about and see whose fire needs stoking.</p>
       <div className="actions">
-        <button className="btn primary" onClick={onAdd}>
-          Add your first friend
+        <button className="btn primary" onClick={onWhatsApp}>
+          Import from WhatsApp
+        </button>
+        <button className="btn" onClick={onAdd}>
+          Add a friend
         </button>
         <button className="btn" onClick={onSample}>
-          Explore a sample camp
+          Try a sample camp
         </button>
-      </div>
-      <div className="tiers">
-        {TIER_ORDER.map((t) => (
-          <div className="how-card" key={t}>
-            <div className="k">{TIERS[t].label}</div>
-            <p style={{ marginTop: 6 }}>{TIERS[t].desc}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function HowItWorks() {
-  return (
-    <section className="how">
-      <h2>How the fire burns</h2>
-      <p className="sub">Every hang adds fuel. Every day without one, the fire burns down. Three things set the heat:</p>
-      <div className="how-grid">
-        <div className="how-card">
-          <div className="k">1 · Days since</div>
-          <h3>Fires burn down</h3>
-          <p>Fuel loses half its heat every so often. How fast depends on the circle, so you don’t have to see colleagues weekly.</p>
-          {TIER_ORDER.map((t, i) => (
-            <div className="wt" key={t}>
-              <span>{TIERS[t].label.replace("The ", "").replace(" Circle", "").replace(" Ring", "")}</span>
-              <div className="bar">
-                <i style={{ width: `${[90, 55, 20][i]}%` }} />
-              </div>
-              <span>{TIERS[t].half} days</span>
-            </div>
-          ))}
-        </div>
-        <div className="how-card">
-          <div className="k">2 · Type</div>
-          <h3>Some fuel burns hotter</h3>
-          <p>Face time is the hardwood. Texts are kindling: they help, but they won’t keep a fire going alone.</p>
-          {Object.values(KINDS).map((k) => (
-            <div className="wt" key={k.label}>
-              <span>{k.short}</span>
-              <div className="bar">
-                <i style={{ width: `${k.weight * 100}%` }} />
-              </div>
-              <span>{k.weight}×</span>
-            </div>
-          ))}
-        </div>
-        <div className="how-card">
-          <div className="k">3 · Length</div>
-          <h3>Longer burns, more heat</h3>
-          <p>Longer hangs add more, with diminishing returns. The first hour matters more than the fourth.</p>
-          {[
-            ["5 min", 48],
-            ["30 min", 72],
-            ["1 hour", 83],
-            ["3 hours", 100],
-          ].map(([l, w]) => (
-            <div className="wt" key={l}>
-              <span>{l}</span>
-              <div className="bar">
-                <i style={{ width: `${w}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="legend">
-        {(
-          [
-            [90, "Roaring", "75+"],
-            [62, "Steady", "50–74"],
-            [38, "Flickering", "28–49"],
-            [18, "Embers", "10–27"],
-            [3, "Ashes", "0–9"],
-          ] as const
-        ).map(([h, l, r]) => (
-          <span className="item" key={l}>
-            <Fire heat={h} label={false} />
-            <span>
-              <b>{l}</b> <span style={{ color: "var(--muted)" }}>{r}</span>
-            </span>
-          </span>
-        ))}
       </div>
     </section>
   );

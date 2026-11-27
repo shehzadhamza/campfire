@@ -28,6 +28,11 @@ To try the Pages build locally: `BASE_PATH=/campfire npm run build`, then serve 
   - One tap fills the pile with suggestions: birthdays first, then the lowest Inner Circle and Crew fires.
   - Once the pile is placed, "Needs stoking" collapses to "Can wait", so you only see the few that matter.
   - The pile resets every Monday, and unused logs carry no penalty.
+- **WhatsApp import** (`src/lib/whatsapp.ts`): pick chat files from WhatsApp's own "Export chat". Campfire counts how often you chat with each person, suggests a circle, and lets you change or skip each one before importing.
+  - WhatsApp has no API for personal contacts or chats, so exported files are the only way in. They're parsed in the browser; only names and chat dates are kept.
+  - Handles iPhone (.zip or .txt) and Android (.txt) formats, either date order, and group chats (members of a group only are suggested one circle lighter).
+  - Chat days from the last 90 days become text hangs. Re-importing the same chat doesn't duplicate them.
+- **First-run guide:** a 4-step popup explains the fire, what fuels it, the circles and the stockpile. Reopen it from "How Campfire works" in the footer.
 - **Camp screen** with:
   - camp heat
   - Needs stoking

@@ -11,6 +11,7 @@ export function SettingsModal({
   data,
   onImport,
   onLoadSample,
+  onWhatsApp,
   onReset,
   onClose,
   notify,
@@ -20,6 +21,7 @@ export function SettingsModal({
   data: CampData;
   onImport: (d: CampData) => void;
   onLoadSample: () => void;
+  onWhatsApp: () => void;
   onReset: () => void;
   onClose: () => void;
   notify: (msg: string) => void;
@@ -67,6 +69,14 @@ export function SettingsModal({
           ))}
         </div>
         <p className="hint">How many fires you commit to stoking each week. Fewer is fine. The point is focus.</p>
+      </div>
+
+      <div className="field">
+        <span className="lbl">Friends</span>
+        <button className="btn" onClick={onWhatsApp}>
+          Import from WhatsApp
+        </button>
+        <p className="hint">Suggests a circle for everyone you chat with. You review it before anything is added.</p>
       </div>
 
       <div className="field">

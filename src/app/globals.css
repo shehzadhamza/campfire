@@ -167,14 +167,6 @@ h1, h2, h3 { font-family: var(--font-display), Georgia, serif; font-weight: 700;
 .card.stoked { animation: stoked 1.2s ease-out; }
 @keyframes stoked { 0% { box-shadow: 0 0 0 0 #ff8a3d00; } 25% { box-shadow: 0 0 50px 6px #ff8a3d88; border-color: #ff8a3d; } 100% { box-shadow: 0 0 0 0 #ff8a3d00; } }
 
-/* how it works */
-.how { margin: 56px 0 30px; }
-.how h2 { font-size: 28px; }
-.how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.how-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
-.how-card .k { color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-.how-card h3 { font-size: 19px; margin: 6px 0; }
-.how-card p { color: var(--muted); margin: 0 0 10px; font-size: 14px; }
 .wt { display: flex; align-items: center; gap: 10px; font-size: 13px; margin: 6px 0; }
 .wt > span:first-child { width: 78px; color: var(--muted); }
 .wt .bar { flex: 1; height: 6px; border-radius: 6px; background: #232a38; overflow: hidden; }
@@ -190,7 +182,6 @@ footer { color: var(--dim); font-size: 13px; text-align: center; padding: 30px 0
 .welcome h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin-top: 4px; }
 .welcome .lede { margin: 14px auto 24px; }
 .welcome .actions { justify-content: center; flex-wrap: wrap; }
-.welcome .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 760px; margin: 40px auto 0; text-align: left; }
 
 /* drawer */
 .scrim { position: fixed; inset: 0; background: #0008; backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: 0.25s; z-index: 20; }
@@ -299,7 +290,6 @@ footer { color: var(--dim); font-size: 13px; text-align: center; padding: 30px 0
   .state-chips { justify-content: center; }
   .hero-fire { order: -1; }
   .panel-row { grid-template-columns: 1fr; }
-  .how-grid, .welcome .tiers { grid-template-columns: 1fr; }
   .sp-head { flex-direction: column; gap: 4px; }
   .sp-pile { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 12px; }
 }
@@ -312,3 +302,42 @@ footer { color: var(--dim); font-size: 13px; text-align: center; padding: 30px 0
   .drawer { padding: 14px 16px 24px; }
   .modal { padding: 18px; }
 }
+
+/* ---------- Guide (first-run popup) ---------- */
+.guide h2 { font-size: 26px; }
+.guide-body { animation: fade 0.25s; margin: 10px 0 18px; }
+.guide-body > p { color: var(--muted); margin: 0 0 12px; }
+.guide-fire { width: 150px; margin: 0 auto 6px; }
+.guide .legend { margin-top: 4px; gap: 6px; }
+.guide .legend .item { padding-right: 10px; }
+.guide .legend .fire { width: 36px; }
+.guide-block { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+.guide-block > b { display: block; font-size: 14px; }
+.guide-block p b { color: var(--text); }
+.guide-block p { color: var(--muted); font-size: 13px; margin: 3px 0 6px; }
+.guide-block p:last-child { margin-bottom: 0; }
+.guide-block .wt { margin: 4px 0; font-size: 12px; }
+.guide-block .wt > span:first-child { width: 92px; }
+.guide-logs { display: flex; justify-content: center; gap: 6px; margin: 4px 0 12px; }
+.guide-logs .log-ico { width: 46px; }
+.dots { display: flex; gap: 6px; }
+.dots button { width: 8px; height: 8px; border-radius: 50%; border: 0; padding: 0; background: var(--line2); }
+.dots button.on { background: var(--gold); width: 20px; border-radius: 6px; }
+.foot-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+
+/* ---------- WhatsApp import ---------- */
+.steps { color: var(--muted); font-size: 14px; padding-left: 20px; margin: 6px 0 12px; }
+.steps li { margin: 6px 0; }
+.steps b { color: var(--text); }
+.error { color: var(--danger); font-size: 13px; margin: 0 0 12px; }
+.import-list section { margin-bottom: 14px; }
+.import-list h3 { font-size: 12px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-body); margin: 0 0 6px; }
+.import-list h3 .n { color: var(--dim); margin-left: 4px; }
+.import-list .quiet { color: var(--muted); font-size: 13px; margin: 0; }
+.import-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.import-row .who { flex: 1; min-width: 0; }
+.import-row .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-row .who > span { color: var(--muted); font-size: 12px; }
+.import-row .tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--card2); color: var(--text); font-size: 11px; }
+.import-row select { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 13px; max-width: 130px; }
+.btn:disabled { opacity: 0.5; cursor: default; }

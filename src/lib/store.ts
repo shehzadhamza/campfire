@@ -53,6 +53,14 @@ export interface HangInput {
   note?: string;
 }
 
+export interface ImportItem {
+  name: string;
+  tier: Tier;
+  existingId?: string;
+  note?: string;
+  hangs: { occurredAt: string; minutes: number }[];
+}
+
 export function useCamp() {
   /** null until loaded on the client; `fresh` means nothing saved yet. */
   const [data, setData] = useState<CampData | null>(null);
@@ -154,6 +162,38 @@ export function useCamp() {
     [update],
   );
 
+  /**
+   * Bulk import (e.g. from WhatsApp). Existing friends (by id) get their circle
+   * updated; new ones are created. Hangs on a day the friend already has an
+   * imported text are skipped, so importing the same chat twice is harmless.
+   */
+  const importFriends = useCallback(
+    (items: ImportItem[]) => {
+      update((d) => {
+        const friends = [...d.friends];
+        const interactions = [...d.interactions];
+        const createdAt = new Date().toISOString();
+        for (const it of items) {
+          let id = it.existingId;
+          if (id) {
+            const i = friends.findIndex((f) => f.id === id);
+            if (i >= 0) friends[i] = { ...friends[i], tier: it.tier };
+          } else {
+            id = uid();
+            friends.push({ id, name: it.name, tier: it.tier, createdAt });
+          }
+          const have = new Set(interactions.filter((x) => x.friendId === id && x.kind === "text" && x.note === it.note).map((x) => x.occurredAt));
+          for (const h of it.hangs) {
+            if (have.has(h.occurredAt)) continue;
+            interactions.push({ id: uid(), friendId: id, kind: "text", minutes: h.minutes, occurredAt: h.occurredAt, note: it.note });
+          }
+        }
+        return { ...d, friends, interactions };
+      });
+    },
+    [update],
+  );
+
   const deleteInteraction = useCallback(
     (id: string) => update((d) => ({ ...d, interactions: d.interactions.filter((i) => i.id !== id) })),
     [update],
@@ -176,6 +216,7 @@ export function useCamp() {
     updateFriend,
     deleteFriend,
     logHang,
+    importFriends,
     deleteInteraction,
     placeLogs,
     removeLog,
